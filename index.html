@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pantry &amp; Plate — KitchenOS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            canvas: '#FAF9F6',
+            charcoal: '#1C1917',
+            forest: { DEFAULT: '#2D6A4F', dark: '#1B4332', light: '#E8F3EE' },
+            terracotta: { DEFAULT: '#C25E28', light: '#FEF3C7' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #FAF9F6; color: #1C1917; font-family: 'Inter', system-ui, sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #D6D3D1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #A8A29E; }
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-forest-light selection:text-forest-dark">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('calendar')">
+          <div class="w-9 h-9 rounded-xl bg-forest text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v7a4 4 0 004 4h6a4 4 0 004-4v-7M8 10V6a4 4 0 018 0v4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-charcoal leading-none">Pantry &amp; Plate</h1>
+            <p class="text-[11px] text-stone-500 font-medium mt-0.5">Connected Kitchen Workspace</p>
+          </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="flex items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200/80 overflow-x-auto max-w-full">
+          <button id="nav-calendar" onclick="switchView('calendar')" class="nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition whitespace-nowrap">
+            <span>Calendar</span>
+          </button>
+          <button id="nav-recipes" onclick="switchView('recipes')" class="nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition whitespace-nowrap">
+            <span>Recipes</span>
+          </button>
+          <button id="nav-inventory" onclick="switchView('inventory')" class="nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition whitespace-nowrap">
+            <span>Inventory</span>
+            <span id="badge-inventory" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-200">0</span>
+          </button>
+          <button id="nav-shopping" onclick="switchView('shopping')" class="nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition whitespace-nowrap">
+            <span>Shopping List</span>
+            <span id="badge-shopping" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-forest text-white">0</span>
+          </button>
+        </nav>
+
+        <!-- Utility Buttons -->
+        <div class="flex items-center gap-2">
+          <button onclick="resetStarterData()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:text-charcoal hover:bg-stone-100 transition" title="Restore Demo Data">
+            Reset Demo
+          </button>
+          <button onclick="openDataModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-charcoal bg-stone-100 hover:bg-stone-200/80 border border-stone-200 transition" title="Export or Import JSON">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+            </svg>
+            <span class="hidden sm:inline">Data</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Rendered dynamically by JS -->
+  </main>
+
+  <!-- Modal Backdrop & Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-[2px] p-4 overflow-y-auto" onclick="if(event.target === this) closeModal()">
+    <div id="modal-content" class="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden my-auto">
+      <!-- Dynamic Modal Inner HTML -->
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONSTANTS, CATEGORIES & SMART UNIT CONVERSION ENGINE
+     *************************************************************************/
+    const STORAGE_KEY = 'pantry_and_plate_state_v2';
+
+    const UNITS = ['g', 'kg', 'mg', 'oz', 'lb', 'ml', 'l', 'tsp', 'tbsp', 'cup', 'fl oz', 'pt', 'pinch', 'dash', 'pcs', 'tin', 'cloves', 'sprigs', 'bunch'];
+    const CATEGORIES = ['Produce', 'Meat & Fish', 'Dairy & Eggs', 'Pantry & Spices', 'Bakery & Other'];
+    const MEAL_TYPES = ['Dinner', 'Lunch', 'Breakfast', 'Prep/Bake'];
+    const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const TAG_GROUPS = {
+      'Ingredients': ['pork', 'chicken', 'fish', 'seafood', 'peppers', 'pasta', 'chickpeas', 'onions', 'garlic', 'lemon', 'tomatoes', 'butter'],
+      'Spices & Herbs': ['paprika', 'thyme', 'rosemary', 'parsley', 'cumin', 'spices', 'herbs'],
+      'Equipment & Style': ['dutch oven', 'frying pan', 'one-pot', 'quick', 'vegetarian', 'comfort']
+    };
+
+    const MASS_TO_G = {
+      mg: 0.001,
+      g: 1,
+      kg: 1000,
+      oz: 28.3495,
+      lb: 453.592
+    };
+
+    const VOL_TO_ML = {
+      pinch: 0.36,
+      dash: 0.6,
+      tsp: 5,
+      tbsp: 15,
+      'fl oz': 29.5735,
+      cup: 240,
+      ml: 1,
+      pt: 568.261,
+      l: 1000
+    };
+
+    // Kitchen bridges to grams (and tin also bridges to 400ml)
+    const BRIDGE_TO_G = {
+      pinch: 0.3,
+      cloves: 5,
+      sprigs: 3,
+      bunch: 30,
+      tin: 400
+    };
+
+    function normalizeUnit(u) {
+      if (!u) return 'pcs';
+      const s = String(u).trim().toLowerCase();
+      const map = {
+        gram: 'g', grams: 'g', g: 'g',
+        kilogram: 'kg', kilograms: 'kg', kg: 'kg',
+        milligram: 'mg', mg: 'mg',
+        ounce: 'oz', ounces: 'oz', oz: 'oz',
+        pound: 'lb', pounds: 'lb', lb: 'lb', lbs: 'lb',
+        millilitre: 'ml', milliliter: 'ml', ml: 'ml',
+        litre: 'l', liter: 'l', l: 'l',
+        teaspoon: 'tsp', teaspoons: 'tsp', tsp: 'tsp',
+        tablespoon: 'tbsp', tablespoons: 'tbsp', tbsp: 'tbsp',
+        'fl oz': 'fl oz', floz: 'fl oz',
+        cup: 'cup', cups: 'cup',
+        pint: 'pt', pints: 'pt', pt: 'pt',
+        pinch: 'pinch', pinches: 'pinch',
+        dash: 'dash', dashes: 'dash',
+        pc: 'pcs', pcs: 'pcs', piece: 'pcs', pieces: 'pcs',
+        tin: 'tin', tins: 'tin', can: 'tin', cans: 'tin',
+        clove: 'cloves', cloves: 'cloves',
+        sprig: 'sprigs', sprigs: 'sprigs',
+        bunch: 'bunch', bunches: 'bunch'
+      };
+      return map[s] || s;
+    }
+
+    /**
+     * Ingredient-aware density in g/ml for intelligent Volume <-> Mass conversion.
+     */
+    function getIngredientDensity(name) {
+      const n = (name || '').toLowerCase();
+      if (/\bsalt\b/.test(n)) return 1.2;
+      if (/(honey|syrup|maple|treacle|molasses)/.test(n)) return 1.4;
+      if (/(butter|margarine|ghee|lard)/.test(n)) return 0.95;
+      if (/\boil\b/.test(n)) return 0.92;
+      if (/(sugar|rice|oat|lentil|quinoa|couscous|pasta)/.test(n)) return 0.85;
+      if (/(paprika|pepper|cumin|thyme|rosemary|oregano|basil|parsley|coriander|cinnamon|turmeric|chilli|chili|spice|herb|seasoning|flour|cocoa|yeast|baking|bicarbonate|curry|masala|peri-peri|garam|ginger|nutmeg|sage|tarragon)/.test(n)) {
+        return 0.55;
+      }
+      return 1.0; // Default liquids, sauces, stock, milk, wine, cream
+    }
+
+    /**
+     * Smart unit conversion supporting Mass, Volume, Cross-Domain Volume <-> Mass, and Kitchen Bridges.
+     * Returns converted numeric value, or null if genuinely incompatible (e.g. pcs vs ml).
+     */
+    function convertUnit(qty, fromUnit, toUnit, ingredientName = '') {
+      const f = normalizeUnit(fromUnit);
+      const t = normalizeUnit(toUnit);
+      if (f === t) return qty;
+
+      const density = getIngredientDensity(ingredientName);
+
+      // 1. Direct Mass <-> Mass
+      if (MASS_TO_G[f] && MASS_TO_G[t]) {
+        return (qty * MASS_TO_G[f]) / MASS_TO_G[t];
+      }
+
+      // 2. Direct Volume <-> Volume
+      if (VOL_TO_ML[f] && VOL_TO_ML[t]) {
+        return (qty * VOL_TO_ML[f]) / VOL_TO_ML[t];
+      }
+
+      // 3. Tin <-> Volume (1 tin ≈ 400 ml)
+      if (f === 'tin' && VOL_TO_ML[t]) return (qty * 400) / VOL_TO_ML[t];
+      if (VOL_TO_ML[f] && t === 'tin') return (qty * VOL_TO_ML[f]) / 400;
+
+      // 4. Bridge (cloves, sprigs, bunch, tin, pinch) -> Mass
+      if (BRIDGE_TO_G[f] && MASS_TO_G[t]) {
+        return (qty * BRIDGE_TO_G[f]) / MASS_TO_G[t];
+      }
+      if (MASS_TO_G[f] && BRIDGE_TO_G[t]) {
+        return (qty * MASS_TO_G[f]) / BRIDGE_TO_G[t];
+      }
+
+      // 5. Cross-domain Volume -> Mass (via density)
+      if (VOL_TO_ML[f] && MASS_TO_G[t]) {
+        const ml = qty * VOL_TO_ML[f];
+        const grams = f === 'pinch' ? qty * 0.3 : ml * density;
+        return grams / MASS_TO_G[t];
+      }
+
+      // 6. Cross-domain Mass -> Volume (via density)
+      if (MASS_TO_G[f] && VOL_TO_ML[t]) {
+        const grams = qty * MASS_TO_G[f];
+        if (t === 'pinch') return grams / 0.3;
+        const ml = grams / density;
+        return ml / VOL_TO_ML[t];
+      }
+
+      // 7. Bridge -> Volume (via grams -> density -> ml)
+      if (BRIDGE_TO_G[f] && VOL_TO_ML[t]) {
+        const grams = qty * BRIDGE_TO_G[f];
+        const ml = grams / density;
+        return ml / VOL_TO_ML[t];
+      }
+      if (VOL_TO_ML[f] && BRIDGE_TO_G[t]) {
+        const grams = qty * VOL_TO_ML[f] * density;
+        return grams / BRIDGE_TO_G[t];
+      }
+
+      return null; // Genuinely incompatible (e.g., pcs vs ml)
+    }
+
+    /**
+     * Normalize ingredient names for reliable cross-view matching (singular/plural).
+     */
+    function normalizeName(name) {
+      if (!name) return '';
+      let s = String(name).trim().toLowerCase().replace(/\s+/g, ' ');
+      const irregular = {
+        potatoes: 'potato', tomatoes: 'tomato', berries: 'berry',
+        cherries: 'cherry', leaves: 'leaf', loaves: 'loaf',
+        halves: 'half', cloves: 'clove', peppers: 'pepper',
+        onions: 'onion', shallots: 'shallot', mushrooms: 'mushroom',
+        lemons: 'lemon', limes: 'lime', steaks: 'steak',
+        eggs: 'egg', carrots: 'carrot', fillets: 'fillet',
+        breasts: 'breast', thighs: 'thigh', herbs: 'herb',
+        spices: 'spice', chickpeas: 'chickpea', sprigs: 'sprig'
+      };
+      if (irregular[s]) return irregular[s];
+      const parts = s.split(' ');
+      const last = parts[parts.length - 1];
+      if (irregular[last]) {
+        parts[parts.length - 1] = irregular[last];
+        return parts.join(' ');
+      }
+      if (last.length > 3 && last.endsWith('es') && !last.endsWith('ses') && !last.endsWith('ches') && !last.endsWith('shes')) {
+        parts[parts.length - 1] = last.slice(0, -1);
+        return parts.join(' ');
+      }
+      if (last.length > 3 && last.endsWith('s') && !last.endsWith('ss') && !last.endsWith('us')) {
+        parts[parts.length - 1] = last.slice(0, -1);
+        return parts.join(' ');
+      }
+      return s;
+    }
+
+    function roundClean(num, decimals = 1) {
+      const factor = Math.pow(10, decimals);
+      return Math.round((Number(num) + Number.EPSILON) * factor) / factor;
+    }
+
+    function formatQty(qty, unit) {
+      const n = roundClean(qty, 1);
+      return `${n} ${unit}`;
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toDateISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateHuman(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    /*************************************************************************
+     * 2. STARTER DEMO DATA (SHOWCASING SMART UNITS & OVERLAP DAYS)
+     *************************************************************************/
+    function createStarterData() {
+      const now = new Date();
+      const todayISO = toDateISO(now);
+      const plus2ISO = toDateISO(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2));
+      const plus4ISO = toDateISO(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 4));
+      // 1st of NEXT month — immediately visible as an overlap day!
+      const firstOfNextMonthISO = toDateISO(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+
+      const recipes = [
+        {
+          id: 'rec_pork_dutch',
+          title: 'Dutch Oven Braised Pork & Peppers',
+          description: 'Tender slow-braised pork shoulder simmered with sweet red peppers, onions, smoked paprika, and fresh thyme in a cast-iron Dutch oven.',
+          prepTime: 15,
+          cookTime: 90,
+          servings: 4,
+          tags: ['pork', 'peppers', 'onions', 'paprika', 'thyme', 'garlic', 'dutch oven', 'one-pot', 'comfort'],
+          ingredients: [
+            { name: 'Pork Shoulder', qty: 800, unit: 'g', category: 'Meat & Fish' },
+            { name: 'Red Peppers', qty: 2, unit: 'pcs', category: 'Produce' },
+            { name: 'Onions', qty: 2, unit: 'pcs', category: 'Produce' },
+            { name: 'Garlic', qty: 3, unit: 'cloves', category: 'Produce' },
+            { name: 'Smoked Paprika', qty: 1, unit: 'tbsp', category: 'Pantry & Spices' },
+            { name: 'Dried Thyme', qty: 1, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Olive Oil', qty: 2, unit: 'tbsp', category: 'Pantry & Spices' },
+            { name: 'Sea Salt', qty: 1, unit: 'tsp', category: 'Pantry & Spices' }
+          ],
+          instructions: [
+            'Cut the pork shoulder into large chunks and season generously with sea salt, black pepper, and smoked paprika.',
+            'Heat the olive oil in a heavy Dutch oven over medium-high heat. Brown the pork in batches, then set aside.',
+            'Add sliced onions and red peppers to the pot and sauté for 6 minutes until softened.',
+            'Stir in minced garlic and dried thyme, return the pork to the pot with 150 ml water, cover, and braise at 160°C for 90 minutes until fork-tender.'
+          ]
+        },
+        {
+          id: 'rec_garlic_fish',
+          title: 'Pan-Fried Garlic Herb Fish',
+          description: 'Crisp-skinned white fish fillets basted in foaming garlic, rosemary, and lemon butter for a fast weeknight dinner.',
+          prepTime: 10,
+          cookTime: 12,
+          servings: 2,
+          tags: ['fish', 'seafood', 'garlic', 'butter', 'lemon', 'rosemary', 'herbs', 'frying pan', 'quick'],
+          ingredients: [
+            { name: 'White Fish Fillets', qty: 350, unit: 'g', category: 'Meat & Fish' },
+            { name: 'Butter', qty: 3, unit: 'tbsp', category: 'Dairy & Eggs' },
+            { name: 'Garlic', qty: 2, unit: 'cloves', category: 'Produce' },
+            { name: 'Lemons', qty: 1, unit: 'pcs', category: 'Produce' },
+            { name: 'Olive Oil', qty: 1, unit: 'tbsp', category: 'Pantry & Spices' },
+            { name: 'Sea Salt', qty: 1, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Black Pepper', qty: 1, unit: 'tsp', category: 'Pantry & Spices' }
+          ],
+          instructions: [
+            'Pat the fish fillets completely dry and season with sea salt and black pepper.',
+            'Heat olive oil in a frying pan over medium-high heat. Place fillets skin-side down and cook for 4 minutes until crisp.',
+            'Flip the fish, add the butter and crushed garlic cloves, and baste the fish with the foaming butter for 2–3 minutes.',
+            'Finish with a generous squeeze of fresh lemon juice and serve immediately.'
+          ]
+        },
+        {
+          id: 'rec_paprika_chicken',
+          title: 'Smoked Paprika Chicken & Peppers',
+          description: 'Juicy seared chicken thighs dusted in smoked paprika and thyme, served over charred sweet peppers and onions.',
+          prepTime: 10,
+          cookTime: 25,
+          servings: 2,
+          tags: ['chicken', 'peppers', 'paprika', 'thyme', 'spices', 'frying pan', 'quick'],
+          ingredients: [
+            { name: 'Chicken Thighs', qty: 500, unit: 'g', category: 'Meat & Fish' },
+            { name: 'Red Peppers', qty: 2, unit: 'pcs', category: 'Produce' },
+            { name: 'Onions', qty: 1, unit: 'pcs', category: 'Produce' },
+            { name: 'Smoked Paprika', qty: 1, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Dried Thyme', qty: 1, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Olive Oil', qty: 2, unit: 'tbsp', category: 'Pantry & Spices' },
+            { name: 'Sea Salt', qty: 1, unit: 'tsp', category: 'Pantry & Spices' }
+          ],
+          instructions: [
+            'Toss the chicken thighs with olive oil, smoked paprika, dried thyme, and sea salt.',
+            'Sear in a hot frying pan for 6 minutes per side until golden and cooked through, then rest.',
+            'Sauté sliced red peppers and onions in the spiced pan juices for 6–8 minutes until tender and charred at the edges.'
+          ]
+        },
+        {
+          id: 'rec_garlic_pasta',
+          title: 'Creamy Garlic Thyme Pasta',
+          description: 'Silky, comforting garlic and butter pasta finished with thyme, cracked black pepper, and a touch of flour-thickened pan sauce.',
+          prepTime: 5,
+          cookTime: 15,
+          servings: 2,
+          tags: ['pasta', 'garlic', 'butter', 'thyme', 'herbs', 'quick', 'vegetarian', 'comfort'],
+          ingredients: [
+            { name: 'Pasta', qty: 250, unit: 'g', category: 'Pantry & Spices' },
+            { name: 'Butter', qty: 2, unit: 'tbsp', category: 'Dairy & Eggs' },
+            { name: 'Garlic', qty: 3, unit: 'cloves', category: 'Produce' },
+            { name: 'Plain Flour', qty: 1, unit: 'tbsp', category: 'Pantry & Spices' },
+            { name: 'Dried Thyme', qty: 1, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Sea Salt', qty: 1, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Black Pepper', qty: 1, unit: 'tsp', category: 'Pantry & Spices' }
+          ],
+          instructions: [
+            'Boil the pasta in salted water until al dente, reserving 150 ml of starchy pasta water.',
+            'Melt butter in a pan over medium heat, sauté minced garlic for 1 minute, then whisk in the plain flour and dried thyme.',
+            'Gradually whisk in the reserved pasta water until glossy and creamy. Toss through the pasta with cracked black pepper.'
+          ]
+        },
+        {
+          id: 'rec_chickpea_stew',
+          title: 'Spiced Chickpea Stew',
+          description: 'Hearty one-pot chickpea stew infused with smoked paprika, garlic, onions, and olive oil—ready in 25 minutes.',
+          prepTime: 10,
+          cookTime: 20,
+          servings: 3,
+          tags: ['chickpeas', 'paprika', 'garlic', 'onions', 'spices', 'dutch oven', 'one-pot', 'vegetarian'],
+          ingredients: [
+            { name: 'Tinned Chickpeas', qty: 1, unit: 'tin', category: 'Pantry & Spices' },
+            { name: 'Onions', qty: 1, unit: 'pcs', category: 'Produce' },
+            { name: 'Garlic', qty: 2, unit: 'cloves', category: 'Produce' },
+            { name: 'Smoked Paprika', qty: 2, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Olive Oil', qty: 2, unit: 'tbsp', category: 'Pantry & Spices' },
+            { name: 'Sea Salt', qty: 1, unit: 'tsp', category: 'Pantry & Spices' },
+            { name: 'Black Pepper', qty: 1, unit: 'tsp', category: 'Pantry & Spices' }
+          ],
+          instructions: [
+            'Soften diced onion in olive oil in a Dutch oven for 5 minutes.',
+            'Stir in minced garlic and smoked paprika for 1 minute until fragrant.',
+            'Pour in the chickpeas with their liquid plus 100 ml water, season with sea salt and black pepper, and simmer for 15 minutes until thick.'
+          ]
+        }
+      ];
+
+      // Starter inventory designed to immediately demonstrate smart unit conversions (e.g. 1 tsp vs 300 g!)
+      // Deliberately omits Pork Shoulder & Red Peppers so shortfalls & Shopping List sync work right away.
+      const inventory = [
+        { id: 'inv_1', name: 'Smoked Paprika', qty: 300, unit: 'g', category: 'Pantry & Spices' },
+        { id: 'inv_2', name: 'Sea Salt', qty: 500, unit: 'g', category: 'Pantry & Spices' },
+        { id: 'inv_3', name: 'Olive Oil', qty: 750, unit: 'ml', category: 'Pantry & Spices' },
+        { id: 'inv_4', name: 'Plain Flour', qty: 1, unit: 'kg', category: 'Pantry & Spices' },
+        { id: 'inv_5', name: 'Black Pepper', qty: 100, unit: 'g', category: 'Pantry & Spices' },
+        { id: 'inv_6', name: 'Dried Thyme', qty: 80, unit: 'g', category: 'Pantry & Spices' },
+        { id: 'inv_7', name: 'Garlic', qty: 10, unit: 'cloves', category: 'Produce' },
+        { id: 'inv_8', name: 'Butter', qty: 250, unit: 'g', category: 'Dairy & Eggs' },
+        { id: 'inv_9', name: 'Onions', qty: 4, unit: 'pcs', category: 'Produce' },
+        { id: 'inv_10', name: 'Chicken Thighs', qty: 600, unit: 'g', category: 'Meat & Fish' },
+        { id: 'inv_11', name: 'Tinned Chickpeas', qty: 2, unit: 'tin', category: 'Pantry & Spices' },
+        { id: 'inv_12', name: 'Pasta', qty: 500, unit: 'g', category: 'Pantry & Spices' }
+      ];
+
+      const calendar = [
+        { id: 'cal_1', date: todayISO, recipeId: 'rec_pork_dutch', mealType: 'Dinner', servingsMultiplier: 1, cooked: false },
+        { id: 'cal_2', date: plus2ISO, recipeId: 'rec_garlic_pasta', mealType: 'Dinner', servingsMultiplier: 1, cooked: false },
+        { id: 'cal_3', date: plus4ISO, recipeId: 'rec_paprika_chicken', mealType: 'Dinner', servingsMultiplier: 1, cooked: false },
+        { id: 'cal_4', date: firstOfNextMonthISO, recipeId: 'rec_chickpea_stew', mealType: 'Dinner', servingsMultiplier: 1, cooked: false }
+      ];
+
+      return { recipes, inventory, calendar, shoppingList: [] };
+    }
+
+    /*************************************************************************
+     * 3. APPLICATION STATE & PERSISTENCE
+     *************************************************************************/
+    let state = loadState();
+
+    const ui = {
+      view: 'calendar',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      recipeSearch: '',
+      selectedTags: [],
+      tagMatchMode: 'AND',
+      canMakeNowOnly: false,
+      invTab: 'all', // 'all' | 'shortfall' | 'instock' | category
+      invSearch: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.recipes) && Array.isArray(parsed.inventory)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      const starter = createStarterData();
+      saveState(starter);
+      return starter;
+    }
+
+    function saveState(nextState = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    /*************************************************************************
+     * 4. CORE SMART STOCK & DEFICIT ENGINE
+     *************************************************************************/
+    function findInventoryItem(name) {
+      const norm = normalizeName(name);
+      return state.inventory.find(i => normalizeName(i.name) === norm) || null;
+    }
+
+    /**
+     * Evaluate a single recipe against Inventory using the Smart Unit Conversion Engine.
+     */
+    function evaluateRecipeStock(recipe, servingsMultiplier = 1) {
+      let inStockCount = 0;
+      const items = recipe.ingredients.map(ing => {
+        const neededQty = roundClean(ing.qty * servingsMultiplier, 1);
+        const neededUnit = ing.unit;
+        const inv = findInventoryItem(ing.name);
+
+        if (!inv || inv.qty <= 0) {
+          return {
+            ...ing,
+            neededQty,
+            neededUnit,
+            haveQty: 0,
+            haveUnit: inv ? inv.unit : neededUnit,
+            convertedNeededInInvUnit: null,
+            status: 'missing',
+            shortQty: neededQty,
+            shortUnit: neededUnit
+          };
+        }
+
+        // Convert needed amount into the inventory item's unit for accurate comparison
+        const neededInInvUnit = convertUnit(neededQty, neededUnit, inv.unit, ing.name);
+        if (neededInInvUnit === null) {
+          return {
+            ...ing,
+            neededQty,
+            neededUnit,
+            haveQty: inv.qty,
+            haveUnit: inv.unit,
+            convertedNeededInInvUnit: null,
+            status: 'unit_mismatch',
+            shortQty: neededQty,
+            shortUnit: neededUnit
+          };
+        }
+
+        const isCrossUnit = normalizeUnit(neededUnit) !== normalizeUnit(inv.unit);
+        const neededInInvClean = roundClean(neededInInvUnit, 1);
+
+        if (inv.qty + 1e-6 >= neededInInvUnit) {
+          inStockCount++;
+          return {
+            ...ing,
+            neededQty,
+            neededUnit,
+            haveQty: inv.qty,
+            haveUnit: inv.unit,
+            convertedNeededInInvUnit: isCrossUnit ? neededInInvClean : null,
+            status: 'ok',
+            shortQty: 0,
+            shortUnit: neededUnit
+          };
+        } else {
+          const shortInInvUnit = Math.max(0, roundClean(neededInInvUnit - inv.qty, 1));
+          const shortInNeededUnit = convertUnit(shortInInvUnit, inv.unit, neededUnit, ing.name);
+          return {
+            ...ing,
+            neededQty,
+            neededUnit,
+            haveQty: inv.qty,
+            haveUnit: inv.unit,
+            convertedNeededInInvUnit: isCrossUnit ? neededInInvClean : null,
+            status: 'short',
+            shortQty: shortInNeededUnit !== null ? roundClean(shortInNeededUnit, 1) : shortInInvUnit,
+            shortUnit: shortInNeededUnit !== null ? neededUnit : inv.unit
+          };
+        }
+      });
+
+      const totalCount = items.length;
+      return {
+        allInStock: totalCount > 0 && inStockCount === totalCount,
+        inStockCount,
+        totalCount,
+        items
+      };
+    }
+
+    /**
+     * Aggregate ALL un-cooked scheduled calendar meals (including overlap/future dates)
+     * and compare against Inventory & Shopping List using Smart Unit Conversion.
+     */
+    function getGlobalCalendarDeficits() {
+      const byNorm = new Map();
+      const plannedMeals = state.calendar.filter(m => !m.cooked);
+
+      for (const meal of plannedMeals) {
+        const recipe = state.recipes.find(r => r.id === meal.recipeId);
+        if (!recipe) continue;
+        const mult = meal.servingsMultiplier || 1;
+
+        for (const ing of recipe.ingredients) {
+          const norm = normalizeName(ing.name);
+          const qtyNeeded = roundClean(ing.qty * mult, 1);
+
+          if (!byNorm.has(norm)) {
+            const inv = findInventoryItem(ing.name);
+            byNorm.set(norm, {
+              norm,
+              name: inv ? inv.name : ing.name,
+              category: (inv && inv.category) || ing.category || 'Pantry & Spices',
+              inventoryItem: inv,
+              targetUnit: inv ? inv.unit : ing.unit,
+              rawDemands: [], // [{ qty, unit, recipeTitle }]
+              recipes: []
+            });
+          }
+
+          const entry = byNorm.get(norm);
+          entry.rawDemands.push({ qty: qtyNeeded, unit: ing.unit, recipeTitle: recipe.title });
+          if (!entry.recipes.includes(recipe.title)) {
+            entry.recipes.push(recipe.title);
+          }
+        }
+      }
+
+      const results = [];
+      for (const entry of byNorm.values()) {
+        const inv = entry.inventoryItem;
+        const targetUnit = entry.targetUnit;
+        let totalInTarget = 0;
+        let hasCrossConversion = false;
+        let unitMismatch = false;
+
+        // Also summarize raw demands cleanly (e.g. "2 tsp + 1 tbsp")
+        const rawByUnit = new Map();
+        for (const d of entry.rawDemands) {
+          const nu = normalizeUnit(d.unit);
+          rawByUnit.set(nu, roundClean((rawByUnit.get(nu) || 0) + d.qty, 1));
+
+          const conv = convertUnit(d.qty, d.unit, targetUnit, entry.name);
+          if (conv === null) {
+            unitMismatch = true;
+          } else {
+            if (nu !== normalizeUnit(targetUnit)) hasCrossConversion = true;
+            totalInTarget += conv;
+          }
+        }
+
+        totalInTarget = roundClean(totalInTarget, 1);
+        const rawSummary = Array.from(rawByUnit.entries()).map(([u, q]) => formatQty(q, u)).join(' + ');
+
+        const haveQty = inv ? inv.qty : 0;
+        const remainingAfterPlanned = unitMismatch ? null : roundClean(haveQty - totalInTarget, 1);
+        const shortVsInventory = unitMismatch ? 0 : Math.max(0, roundClean(totalInTarget - haveQty, 1));
+
+        // Check what is already unchecked on Shopping List
+        let onShoppingList = 0;
+        for (const sItem of state.shoppingList) {
+          if (!sItem.checked && normalizeName(sItem.name) === entry.norm) {
+            const conv = convertUnit(sItem.qty, sItem.unit, targetUnit, entry.name);
+            if (conv !== null) onShoppingList += conv;
+          }
+        }
+        onShoppingList = roundClean(onShoppingList, 1);
+
+        const netToAdd = Math.max(0, roundClean(shortVsInventory - onShoppingList, 1));
+
+        results.push({
+          ...entry,
+          unit: targetUnit,
+          totalNeeded: totalInTarget,
+          rawSummary,
+          hasCrossConversion,
+          haveQty,
+          haveUnit: targetUnit,
+          remainingAfterPlanned,
+          unitMismatch,
+          shortVsInventory,
+          onShoppingList,
+          netToAdd
+        });
+      }
+
+      return results;
+    }
+
+    /**
+     * Add or merge an item into the Shopping List using smart unit conversion.
+     */
+    function addOrMergeShoppingItem({ name, qty, unit, category, source }) {
+      const norm = normalizeName(name);
+      const cleanQty = roundClean(qty, 1);
+      if (cleanQty <= 0) return;
+
+      const existing = state.shoppingList.find(
+        item => !item.checked && normalizeName(item.name) === norm && convertUnit(cleanQty, unit, item.unit, name) !== null
+      );
+
+      if (existing) {
+        const addedConverted = convertUnit(cleanQty, unit, existing.unit, name);
+        existing.qty = roundClean(existing.qty + addedConverted, 1);
+        if (source && !existing.sources.includes(source)) {
+          existing.sources.push(source);
+        }
+      } else {
+        state.shoppingList.push({
+          id: uid('shop'),
+          name: name.trim(),
+          qty: cleanQty,
+          unit: unit || 'pcs',
+          category: category || 'Pantry & Spices',
+          checked: false,
+          sources: source ? [source] : ['Manual']
+        });
+      }
+    }
+
+    function syncAllMissingToShoppingList() {
+      const deficits = getGlobalCalendarDeficits();
+      let addedCount = 0;
+
+      for (const d of deficits) {
+        if (d.netToAdd > 0) {
+          addOrMergeShoppingItem({
+            name: d.name,
+            qty: d.netToAdd,
+            unit: d.unit,
+            category: d.category,
+            source: `Calendar: ${d.recipes.join(', ')}`
+          });
+          addedCount++;
+        }
+      }
+
+      saveState();
+      renderApp();
+      if (addedCount > 0) {
+        showToast(`Synced ${addedCount} missing ingredient${addedCount > 1 ? 's' : ''} to Shopping List.`, 'success');
+      } else {
+        showToast('All planned meal ingredients are already in stock or on your Shopping List!', 'info');
+      }
+    }
+
+    function addRecipeMissingToShoppingList(recipe, servingsMultiplier = 1, sourcePrefix = 'Calendar') {
+      const evalRes = evaluateRecipeStock(recipe, servingsMultiplier);
+      let addedCount = 0;
+
+      for (const item of evalRes.items) {
+        if (item.status === 'ok' || item.status === 'unit_mismatch') continue;
+        const norm = normalizeName(item.name);
+        let alreadyQueued = 0;
+        for (const sItem of state.shoppingList) {
+          if (!sItem.checked && normalizeName(sItem.name) === norm) {
+            const conv = convertUnit(sItem.qty, sItem.unit, item.shortUnit, item.name);
+            if (conv !== null) alreadyQueued += conv;
+          }
+        }
+        const netNeeded = roundClean(item.shortQty - alreadyQueued, 1);
+        if (netNeeded > 0) {
+          addOrMergeShoppingItem({
+            name: item.name,
+            qty: netNeeded,
+            unit: item.shortUnit,
+            category: item.category,
+            source: `${sourcePrefix}: ${recipe.title}`
+          });
+          addedCount++;
+        }
+      }
+
+      saveState();
+      renderApp();
+      return addedCount;
+    }
+
+    /**
+     * Toggle a calendar meal as Cooked / Uncooked, deducting or restoring converted inventory amounts.
+     */
+    function toggleMealCooked(mealId) {
+      const meal = state.calendar.find(m => m.id === mealId);
+      if (!meal) return;
+      const recipe = state.recipes.find(r => r.id === meal.recipeId);
+      if (!recipe) return;
+
+      const mult = meal.servingsMultiplier || 1;
+
+      if (!meal.cooked) {
+        // Deduct converted amounts and store exact deductions for clean reversal
+        const deductions = [];
+        for (const ing of recipe.ingredients) {
+          const inv = findInventoryItem(ing.name);
+          if (!inv) continue;
+          const neededInInvUnit = convertUnit(ing.qty * mult, ing.unit, inv.unit, ing.name);
+          if (neededInInvUnit !== null) {
+            const actualDeducted = Math.min(inv.qty, roundClean(neededInInvUnit, 1));
+            inv.qty = Math.max(0, roundClean(inv.qty - actualDeducted, 1));
+            deductions.push({ invId: inv.id, amount: actualDeducted });
+          }
+        }
+        meal.cooked = true;
+        meal.deductions = deductions;
+        saveState();
+        openMealActionModal(meal.id);
+        renderApp();
+        showToast(`Marked "${recipe.title}" as cooked & deducted ${deductions.length} inventory item${deductions.length !== 1 ? 's' : ''}.`, 'success');
+      } else {
+        // Reverse previous deductions cleanly
+        if (Array.isArray(meal.deductions)) {
+          for (const d of meal.deductions) {
+            const inv = state.inventory.find(i => i.id === d.invId);
+            if (inv) inv.qty = roundClean(inv.qty + d.amount, 1);
+          }
+        }
+        meal.cooked = false;
+        meal.deductions = [];
+        saveState();
+        openMealActionModal(meal.id);
+        renderApp();
+        showToast(`Unmarked "${recipe.title}" as cooked & restored inventory.`, 'info');
+      }
+    }
+
+    /**
+     * Move checked shopping list items (or a single item) into Inventory, merging compatible units cleanly.
+     */
+    function moveShoppingToInventory(singleItemId = null) {
+      const targets = singleItemId
+        ? state.shoppingList.filter(i => i.id === singleItemId)
+        : state.shoppingList.filter(i => i.checked);
+
+      if (targets.length === 0) {
+        showToast('Check off items on your shopping list first to move them to Inventory.', 'info');
+        return;
+      }
+
+      for (const item of targets) {
+        const existing = findInventoryItem(item.name);
+        if (existing) {
+          const conv = convertUnit(item.qty, item.unit, existing.unit, item.name);
+          if (conv !== null) {
+            existing.qty = roundClean(existing.qty + conv, 1);
+          } else {
+            state.inventory.push({
+              id: uid('inv'),
+              name: `${item.name} (${item.unit})`,
+              qty: roundClean(item.qty, 1),
+              unit: item.unit,
+              category: item.category || 'Pantry & Spices'
+            });
+          }
+        } else {
+          state.inventory.push({
+            id: uid('inv'),
+            name: item.name,
+            qty: roundClean(item.qty, 1),
+            unit: item.unit,
+            category: item.category || 'Pantry & Spices'
+          });
+        }
+      }
+
+      const targetIds = new Set(targets.map(t => t.id));
+      state.shoppingList = state.shoppingList.filter(i => !targetIds.has(i.id));
+
+      saveState();
+      renderApp();
+      showToast(`Moved ${targets.length} item${targets.length > 1 ? 's' : ''} into your Inventory!`, 'success');
+    }
+
+    /*************************************************************************
+     * 5. NAVIGATION, BADGES & TOASTS
+     *************************************************************************/
+    function switchView(viewName) {
+      ui.view = viewName;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavAndBadges() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-charcoal', 'shadow-sm');
+        btn.classList.add('text-stone-600', 'hover:text-charcoal');
+      });
+      const activeBtn = document.getElementById(`nav-${ui.view}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'text-charcoal', 'shadow-sm');
+        activeBtn.classList.remove('text-stone-600', 'hover:text-charcoal');
+      }
+
+      const deficits = getGlobalCalendarDeficits();
+      const shortCount = deficits.filter(d => d.shortVsInventory > 0).length;
+      const invBadge = document.getElementById('badge-inventory');
+      if (shortCount > 0) {
+        invBadge.textContent = shortCount;
+        invBadge.classList.remove('hidden');
+      } else {
+        invBadge.classList.add('hidden');
+      }
+
+      const uncheckedCount = state.shoppingList.filter(i => !i.checked).length;
+      const shopBadge = document.getElementById('badge-shopping');
+      if (uncheckedCount > 0) {
+        shopBadge.textContent = uncheckedCount;
+        shopBadge.classList.remove('hidden');
+      } else {
+        shopBadge.classList.add('hidden');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-forest text-white border-forest-dark',
+        warning: 'bg-amber-600 text-white border-amber-700',
+        info: 'bg-charcoal text-white border-stone-700'
+      };
+      el.className = `toast-enter pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium ${colors[type] || colors.info}`;
+      el.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-xs font-bold ml-2">✕</button>
+      `;
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 3800);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      document.getElementById('modal-content').innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function renderApp() {
+      updateNavAndBadges();
+      const main = document.getElementById('app-main');
+      if (ui.view === 'calendar') main.innerHTML = renderCalendarView();
+      else if (ui.view === 'recipes') main.innerHTML = renderRecipesView();
+      else if (ui.view === 'inventory') main.innerHTML = renderInventoryView();
+      else if (ui.view === 'shopping') main.innerHTML = renderShoppingView();
+    }
+
+    /*************************************************************************
+     * 6. VIEW 1: CALENDAR (MON–SUN WITH FULL INTERACTIVE OVERLAP DAYS)
+     *************************************************************************/
+    function changeMonth(delta) {
+      ui.calMonth += delta;
+      if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+      if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+      renderApp();
+    }
+
+    function goToToday() {
+      const now = new Date();
+      ui.calYear = now.getFullYear();
+      ui.calMonth = now.getMonth();
+      renderApp();
+    }
+
+    function renderCalendarView() {
+      const year = ui.calYear;
+      const month = ui.calMonth;
+      const firstOfMonth = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      // Monday-start offset: Mon=0 ... Sun=6
+      const startOffset = (firstOfMonth.getDay() + 6) % 7;
+      const monthLabel = firstOfMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const todayISO = toDateISO(new Date());
+
+      // Always render complete Mon–Sun weeks (include overlap days from prev & next month)
+      const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+      // Collect visible dates for summary stats
+      const visibleDates = [];
+      for (let idx = 0; idx < totalCells; idx++) {
+        const cellDate = new Date(year, month, idx - startOffset + 1);
+        visibleDates.push({
+          date: cellDate,
+          iso: toDateISO(cellDate),
+          isCurrentMonth: cellDate.getMonth() === month
+        });
+      }
+
+      const visibleSet = new Set(visibleDates.map(v => v.iso));
+      const plannedVisible = state.calendar.filter(m => !m.cooked && visibleSet.has(m.date)).length;
+      const deficits = getGlobalCalendarDeficits();
+      const totalShortCount = deficits.filter(d => d.shortVsInventory > 0).length;
+      const netToSyncCount = deficits.filter(d => d.netToAdd > 0).length;
+
+      const cellsHtml = visibleDates.map(({ date, iso, isCurrentMonth }) => {
+        const dayNum = date.getDate();
+        const shortMonth = SHORT_MONTHS[date.getMonth()];
+        const isToday = iso === todayISO;
+        const dayMeals = state.calendar.filter(m => m.date === iso);
+
+        // Date badge: overlap days always show abbreviated month (e.g. "30 Nov", "1 Jan", "2 Jan")
+        const dateBadgeHtml = isToday
+          ? `<span class="text-xs font-bold px-2 h-6 flex items-center justify-center rounded-full bg-forest text-white">${dayNum}${!isCurrentMonth ? ' ' + shortMonth : ''}</span>`
+          : !isCurrentMonth
+            ? `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${dayNum === 1 ? 'bg-stone-200/90 text-stone-700' : 'text-stone-400'}">${dayNum} ${shortMonth}</span>`
+            : `<span class="text-xs font-semibold w-6 h-6 flex items-center justify-center rounded-full text-stone-700">${dayNum}</span>`;
+
+        const mealsHtml = dayMeals.map(meal => {
+          const recipe = state.recipes.find(r => r.id === meal.recipeId);
+          if (!recipe) return '';
+          const evalRes = evaluateRecipeStock(recipe, meal.servingsMultiplier || 1);
+          const statusDot = meal.cooked
+            ? `<span class="text-forest font-bold text-[10px]">✓</span>`
+            : evalRes.allInStock
+              ? `<span class="w-2 h-2 rounded-full bg-forest shrink-0" title="All ingredients in stock"></span>`
+              : `<span class="w-2 h-2 rounded-full bg-amber-500 shrink-0" title="Missing ingredients"></span>`;
+
+          const pillStyle = meal.cooked
+            ? 'bg-stone-100 text-stone-500 border-stone-200 line-through'
+            : evalRes.allInStock
+              ? 'bg-forest-light/80 text-forest-dark border-emerald-200 hover:bg-forest-light'
+              : 'bg-amber-50 text-amber-950 border-amber-200 hover:bg-amber-100/80';
+
+          return `
+            <button onclick="event.stopPropagation(); openMealActionModal('${meal.id}')"
+              class="w-full text-left px-2 py-1 rounded-lg border text-[11px] font-medium flex items-center gap-1.5 transition truncate ${pillStyle}">
+              ${statusDot}
+              <span class="truncate">${escapeHtml(recipe.title)}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div onclick="openAddMealModal('${iso}')"
+            class="group min-h-[108px] sm:min-h-[126px] border-b border-r border-stone-200/80 p-1.5 sm:p-2 flex flex-col gap-1.5 cursor-pointer transition
+              ${isCurrentMonth ? 'bg-white hover:bg-stone-50/90' : 'bg-stone-100/65 hover:bg-stone-100'}
+              ${isToday ? 'ring-2 ring-inset ring-forest/75 bg-forest-light/15' : ''}">
+            <div class="flex items-center justify-between">
+              ${dateBadgeHtml}
+              <button onclick="event.stopPropagation(); openAddMealModal('${iso}')"
+                class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-6 h-6 rounded-md bg-white/90 hover:bg-forest hover:text-white text-stone-500 border border-stone-200/80 flex items-center justify-center text-xs font-bold transition" title="Schedule meal on ${formatDateHuman(iso)}">
+                +
+              </button>
+            </div>
+            <div class="flex flex-col gap-1 overflow-y-auto max-h-[86px] custom-scroll">
+              ${mealsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-5">
+          <!-- Summary & Controls Bar -->
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center bg-stone-100 rounded-xl p-1 border border-stone-200">
+                <button onclick="changeMonth(-1)" class="px-2.5 py-1.5 rounded-lg hover:bg-white text-stone-700 text-sm font-semibold transition">←</button>
+                <button onclick="goToToday()" class="px-3 py-1.5 rounded-lg hover:bg-white text-stone-700 text-xs font-semibold transition">Today</button>
+                <button onclick="changeMonth(1)" class="px-2.5 py-1.5 rounded-lg hover:bg-white text-stone-700 text-sm font-semibold transition">→</button>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-charcoal">${monthLabel}</h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-4 text-xs font-medium text-stone-600 bg-stone-50 px-3.5 py-2 rounded-xl border border-stone-200">
+                <span>Planned: <strong class="text-charcoal">${plannedVisible}</strong></span>
+                <span class="text-stone-300">|</span>
+                <span>Shortfalls: <strong class="${totalShortCount > 0 ? 'text-amber-600' : 'text-forest'}">${totalShortCount}</strong></span>
+              </div>
+
+              <button onclick="syncAllMissingToShoppingList()"
+                class="flex items-center gap-2 px-4 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span>Sync All Missing to Shopping List${netToSyncCount > 0 ? ` (${netToSyncCount})` : ''}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 px-1">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-forest"></span> All ingredients in stock</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Missing / Shortfall</span>
+              <span class="flex items-center gap-1.5"><span class="text-forest font-bold">✓</span> Cooked &amp; deducted</span>
+            </div>
+            <span>Overlap days are fully interactive — click any day to add a meal</span>
+          </div>
+
+          <!-- Mon-Sun Grid -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <div class="min-w-[640px]">
+                <div class="grid grid-cols-7 bg-stone-50 border-b border-stone-200 text-center">
+                  ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `
+                    <div class="py-2.5 text-xs font-bold uppercase tracking-wider text-stone-500">${d}</div>
+                  `).join('')}
+                </div>
+                <div class="grid grid-cols-7">
+                  ${cellsHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Modal: Add Meal to a Specific Date
+     */
+    let addMealDraft = { dateISO: '', recipeId: '', mealType: 'Dinner', servingsMultiplier: 1, search: '', autoAdd: true };
+
+    function openAddMealModal(dateISO, preselectedRecipeId = '') {
+      addMealDraft = {
+        dateISO: dateISO || toDateISO(new Date()),
+        recipeId: preselectedRecipeId || (state.recipes[0] ? state.recipes[0].id : ''),
+        mealType: 'Dinner',
+        servingsMultiplier: 1,
+        search: '',
+        autoAdd: true
+      };
+      renderAddMealModal();
+    }
+
+    function renderAddMealModal() {
+      const q = addMealDraft.search.trim().toLowerCase();
+      const filteredRecipes = state.recipes.filter(r =>
+        !q || r.title.toLowerCase().includes(q) || r.tags.some(t => t.toLowerCase().includes(q))
+      );
+
+      if (filteredRecipes.length > 0 && !filteredRecipes.some(r => r.id === addMealDraft.recipeId)) {
+        addMealDraft.recipeId = filteredRecipes[0].id;
+      }
+
+      const selectedRecipe = state.recipes.find(r => r.id === addMealDraft.recipeId);
+      const stockEval = selectedRecipe ? evaluateRecipeStock(selectedRecipe, addMealDraft.servingsMultiplier) : null;
+
+      const stockPreviewHtml = stockEval ? `
+        <div class="mt-4 bg-stone-50 rounded-xl border border-stone-200 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Smart Inventory Check</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${stockEval.allInStock ? 'bg-forest-light text-forest-dark' : 'bg-amber-100 text-amber-800'}">
+              ${stockEval.inStockCount}/${stockEval.totalCount} in stock
+            </span>
+          </div>
+          <div class="space-y-1.5 max-h-44 overflow-y-auto custom-scroll pr-1">
+            ${stockEval.items.map(it => {
+              const convHint = it.convertedNeededInInvUnit !== null ? ` (~${formatQty(it.convertedNeededInInvUnit, it.haveUnit)})` : '';
+              if (it.status === 'ok') {
+                return `
+                  <div class="flex items-center justify-between text-xs py-1 border-b border-stone-200/60 last:border-0 gap-2">
+                    <span class="text-charcoal font-medium"><span class="text-forest font-bold mr-1">✓</span>${escapeHtml(it.name)}</span>
+                    <span class="text-stone-500 text-right">Need ${formatQty(it.neededQty, it.neededUnit)}${convHint} · Stock ${formatQty(it.haveQty, it.haveUnit)}</span>
+                  </div>
+                `;
+              }
+              if (it.status === 'unit_mismatch') {
+                return `
+                  <div class="flex items-center justify-between text-xs py-1 border-b border-stone-200/60 last:border-0 gap-2">
+                    <span class="text-amber-800 font-medium">⚠ ${escapeHtml(it.name)}</span>
+                    <span class="text-amber-700 font-semibold text-right">Unit check: Need ${formatQty(it.neededQty, it.neededUnit)} vs Stock ${formatQty(it.haveQty, it.haveUnit)}</span>
+                  </div>
+                `;
+              }
+              return `
+                <div class="flex items-center justify-between text-xs py-1 border-b border-stone-200/60 last:border-0 gap-2">
+                  <span class="text-red-700 font-medium">✕ ${escapeHtml(it.name)}</span>
+                  <span class="text-red-700 font-semibold text-right">Need ${formatQty(it.neededQty, it.neededUnit)}${convHint} · Short ${formatQty(it.shortQty, it.shortUnit)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
+          <div>
+            <h3 class="text-lg font-bold text-charcoal">Add Meal to Calendar</h3>
+            <p class="text-xs text-stone-500 mt-0.5">${formatDateHuman(addMealDraft.dateISO)}</p>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-stone-200/70 flex items-center justify-center text-stone-500">✕</button>
+        </div>
+
+        <div class="p-6 overflow-y-auto custom-scroll space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Date</label>
+              <input type="date" value="${addMealDraft.dateISO}" onchange="addMealDraft.dateISO=this.value; renderAddMealModal()"
+                class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Meal Type</label>
+              <select onchange="addMealDraft.mealType=this.value"
+                class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-forest/40">
+                ${MEAL_TYPES.map(t => `<option value="${t}" ${addMealDraft.mealType === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Filter Recipes</label>
+            <input type="text" value="${escapeHtml(addMealDraft.search)}" oninput="addMealDraft.search=this.value; renderAddMealModal()"
+              placeholder="e.g. pork, dutch oven, paprika..."
+              class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40 mb-2" />
+            <select onchange="addMealDraft.recipeId=this.value; renderAddMealModal()"
+              class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-forest/40">
+              ${filteredRecipes.length === 0
+                ? `<option value="">No matching recipes</option>`
+                : filteredRecipes.map(r => `<option value="${r.id}" ${addMealDraft.recipeId === r.id ? 'selected' : ''}>${escapeHtml(r.title)} (${r.servings} servings)</option>`).join('')
+              }
+            </select>
+          </div>
+
+          ${selectedRecipe ? `
+            <div class="flex items-center justify-between bg-stone-50 px-3.5 py-2.5 rounded-xl border border-stone-200">
+              <span class="text-xs font-semibold text-stone-700">Servings Multiplier</span>
+              <div class="flex items-center gap-2">
+                <button onclick="addMealDraft.servingsMultiplier=Math.max(0.5, roundClean(addMealDraft.servingsMultiplier-0.5, 1)); renderAddMealModal()"
+                  class="w-7 h-7 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 font-bold text-sm">−</button>
+                <span class="text-sm font-bold w-16 text-center">${addMealDraft.servingsMultiplier}× (${roundClean(selectedRecipe.servings * addMealDraft.servingsMultiplier, 1)})</span>
+                <button onclick="addMealDraft.servingsMultiplier=roundClean(addMealDraft.servingsMultiplier+0.5, 1); renderAddMealModal()"
+                  class="w-7 h-7 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 font-bold text-sm">+</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${stockPreviewHtml}
+
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-forest-light/40 border border-emerald-200/80 cursor-pointer">
+            <input type="checkbox" ${addMealDraft.autoAdd ? 'checked' : ''} onchange="addMealDraft.autoAdd=this.checked"
+              class="w-4 h-4 accent-forest rounded" />
+            <span class="text-xs font-semibold text-forest-dark">Auto-add true shortfalls to Shopping List</span>
+          </label>
+        </div>
+
+        <div class="px-6 py-4 border-t border-stone-200 bg-stone-50/70 flex items-center justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-200/70 transition">Cancel</button>
+          <button onclick="confirmAddMeal()" ${!selectedRecipe ? 'disabled' : ''}
+            class="px-5 py-2 rounded-xl bg-forest hover:bg-forest-dark disabled:opacity-40 text-white text-sm font-semibold shadow-sm transition">
+            Schedule Meal
+          </button>
+        </div>
+      `);
+    }
+
+    function confirmAddMeal() {
+      const recipe = state.recipes.find(r => r.id === addMealDraft.recipeId);
+      if (!recipe) return;
+
+      state.calendar.push({
+        id: uid('cal'),
+        date: addMealDraft.dateISO,
+        recipeId: recipe.id,
+        mealType: addMealDraft.mealType,
+        servingsMultiplier: addMealDraft.servingsMultiplier,
+        cooked: false,
+        deductions: []
+      });
+
+      let addedToShop = 0;
+      if (addMealDraft.autoAdd) {
+        addedToShop = addRecipeMissingToShoppingList(recipe, addMealDraft.servingsMultiplier, 'Calendar');
+      } else {
+        saveState();
+      }
+
+      closeModal();
+      renderApp();
+      if (addedToShop > 0) {
+        showToast(`Scheduled "${recipe.title}" & added ${addedToShop} shortfall${addedToShop > 1 ? 's' : ''} to Shopping List.`, 'success');
+      } else {
+        showToast(`Scheduled "${recipe.title}" on ${formatDateHuman(addMealDraft.dateISO)}.`, 'success');
+      }
+    }
+
+    /**
+     * Modal: Meal Action Modal (with Toggleable Mark as Cooked & Smart Unit Stock Check)
+     */
+    function openMealActionModal(mealId) {
+      const meal = state.calendar.find(m => m.id === mealId);
+      if (!meal) return;
+      const recipe = state.recipes.find(r => r.id === meal.recipeId);
+      if (!recipe) return;
+
+      const evalRes = evaluateRecipeStock(recipe, meal.servingsMultiplier || 1);
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-stone-200 text-stone-700">${escapeHtml(meal.mealType)}</span>
+              <span class="text-xs text-stone-500">${formatDateHuman(meal.date)}</span>
+              ${meal.cooked ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-forest-light text-forest-dark">Cooked ✓</span>` : ''}
+            </div>
+            <h3 class="text-lg font-bold text-charcoal mt-1">${escapeHtml(recipe.title)}</h3>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-stone-200/70 flex items-center justify-center text-stone-500">✕</button>
+        </div>
+
+        <div class="p-6 overflow-y-auto custom-scroll space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-stone-600">Servings: ${roundClean(recipe.servings * (meal.servingsMultiplier || 1), 1)} (${meal.servingsMultiplier || 1}×)</span>
+            <span class="font-semibold px-2.5 py-1 rounded-full ${evalRes.allInStock ? 'bg-forest-light text-forest-dark' : 'bg-amber-100 text-amber-800'}">
+              ${evalRes.inStockCount}/${evalRes.totalCount} ingredients in stock
+            </span>
+          </div>
+
+          <div class="bg-stone-50 rounded-xl border border-stone-200 divide-y divide-stone-200/70">
+            ${evalRes.items.map(it => {
+              const convHint = it.convertedNeededInInvUnit !== null ? ` (~${formatQty(it.convertedNeededInInvUnit, it.haveUnit)})` : '';
+              return `
+                <div class="px-3.5 py-2.5 flex items-center justify-between text-xs gap-2">
+                  <span class="font-medium ${it.status === 'ok' ? 'text-charcoal' : it.status === 'unit_mismatch' ? 'text-amber-800' : 'text-red-700'}">
+                    ${it.status === 'ok' ? '<span class="text-forest font-bold mr-1">✓</span>' : it.status === 'unit_mismatch' ? '<span class="text-amber-600 font-bold mr-1">⚠</span>' : '<span class="text-red-600 font-bold mr-1">✕</span>'}
+                    ${escapeHtml(it.name)}
+                  </span>
+                  <span class="text-right ${it.status === 'ok' ? 'text-stone-500' : it.status === 'unit_mismatch' ? 'text-amber-700 font-semibold' : 'text-red-700 font-semibold'}">
+                    ${it.status === 'ok'
+                      ? `Need ${formatQty(it.neededQty, it.neededUnit)}${convHint} · In stock (${formatQty(it.haveQty, it.haveUnit)})`
+                      : it.status === 'unit_mismatch'
+                        ? `Unit check: Need ${formatQty(it.neededQty, it.neededUnit)} vs ${formatQty(it.haveQty, it.haveUnit)}`
+                        : `Need ${formatQty(it.neededQty, it.neededUnit)}${convHint} · Short ${formatQty(it.shortQty, it.shortUnit)}`
+                    }
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+            ${!meal.cooked && !evalRes.allInStock ? `
+              <button onclick="const n = addRecipeMissingToShoppingList(state.recipes.find(r=>r.id==='${recipe.id}'), ${meal.servingsMultiplier || 1}, 'Calendar'); showToast(n > 0 ? 'Added '+n+' shortfall(s) to Shopping List.' : 'Missing items are already on your Shopping List.', 'success');"
+                class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition">
+                + Sync Missing to Shopping List
+              </button>
+            ` : ''}
+
+            <button onclick="toggleMealCooked('${meal.id}')"
+              class="px-4 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition ${meal.cooked ? 'bg-stone-200 hover:bg-stone-300 text-charcoal' : 'bg-forest hover:bg-forest-dark text-white'}">
+              ${meal.cooked ? '↺ Unmark as Cooked (Restore Inventory)' : '✓ Mark as Cooked (Deduct Inventory)'}
+            </button>
+
+            <button onclick="openRecipeDetailModal('${recipe.id}', ${meal.servingsMultiplier || 1})"
+              class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-charcoal text-xs font-semibold border border-stone-200 transition">
+              View Full Recipe
+            </button>
+
+            <button onclick="removeCalendarMeal('${meal.id}')"
+              class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold border border-red-200 transition">
+              Remove from Calendar
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function removeCalendarMeal(mealId) {
+      state.calendar = state.calendar.filter(m => m.id !== mealId);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Meal removed from Calendar.', 'info');
+    }
+
+    /*************************************************************************
+     * 7. VIEW 2: RECIPE STORAGE & MULTI-TAG FILTERING
+     *************************************************************************/
+    function toggleTagFilter(tag) {
+      const idx = ui.selectedTags.indexOf(tag);
+      if (idx >= 0) ui.selectedTags.splice(idx, 1);
+      else ui.selectedTags.push(tag);
+      renderApp();
+    }
+
+    function clearRecipeFilters() {
+      ui.recipeSearch = '';
+      ui.selectedTags = [];
+      ui.canMakeNowOnly = false;
+      renderApp();
+    }
+
+    function getAllUniqueTags() {
+      const set = new Set();
+      state.recipes.forEach(r => r.tags.forEach(t => set.add(t.toLowerCase())));
+      return Array.from(set).sort();
+    }
+
+    function renderRecipesView() {
+      const q = ui.recipeSearch.trim().toLowerCase();
+      const allTags = getAllUniqueTags();
+
+      const usedInGroups = new Set();
+      const groupedHtml = Object.entries(TAG_GROUPS).map(([groupName, groupTags]) => {
+        const available = groupTags.filter(t => allTags.includes(t));
+        available.forEach(t => usedInGroups.add(t));
+        if (available.length === 0) return '';
+        return `
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mr-1">${groupName}:</span>
+            ${available.map(t => {
+              const active = ui.selectedTags.includes(t);
+              return `
+                <button onclick="toggleTagFilter('${escapeHtml(t)}')"
+                  class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${active ? 'bg-forest text-white border-forest shadow-sm' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400'}">
+                  #${escapeHtml(t)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+
+      const otherTags = allTags.filter(t => !usedInGroups.has(t));
+      const otherTagsHtml = otherTags.length > 0 ? `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mr-1">Other:</span>
+          ${otherTags.map(t => {
+            const active = ui.selectedTags.includes(t);
+            return `
+              <button onclick="toggleTagFilter('${escapeHtml(t)}')"
+                class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${active ? 'bg-forest text-white border-forest shadow-sm' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400'}">
+                #${escapeHtml(t)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const filtered = state.recipes.filter(r => {
+        const matchesSearch = !q ||
+          r.title.toLowerCase().includes(q) ||
+          r.description.toLowerCase().includes(q) ||
+          r.tags.some(t => t.toLowerCase().includes(q)) ||
+          r.ingredients.some(i => i.name.toLowerCase().includes(q));
+        if (!matchesSearch) return false;
+
+        if (ui.selectedTags.length > 0) {
+          const rTags = r.tags.map(t => t.toLowerCase());
+          const tagMatch = ui.tagMatchMode === 'AND'
+            ? ui.selectedTags.every(t => rTags.includes(t))
+            : ui.selectedTags.some(t => rTags.includes(t));
+          if (!tagMatch) return false;
+        }
+
+        if (ui.canMakeNowOnly && !evaluateRecipeStock(r, 1).allInStock) return false;
+        return true;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-charcoal">Recipe Storage</h2>
+                <p class="text-xs text-stone-500 mt-0.5">${filtered.length} of ${state.recipes.length} recipes shown</p>
+              </div>
+              <button onclick="openRecipeEditorModal()"
+                class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-sm transition self-start sm:self-auto">
+                + New Recipe
+              </button>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-3">
+              <div class="relative flex-1">
+                <input type="text" value="${escapeHtml(ui.recipeSearch)}" oninput="ui.recipeSearch=this.value; renderApp()"
+                  placeholder="Search recipes, ingredients, or tags..."
+                  class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40" />
+                <svg class="w-4 h-4 text-stone-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="ui.canMakeNowOnly=!ui.canMakeNowOnly; renderApp()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${ui.canMakeNowOnly ? 'bg-forest text-white border-forest' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100'}">
+                  ✓ Can Make Now (All In Stock)
+                </button>
+
+                <div class="flex items-center bg-stone-100 p-0.5 rounded-xl border border-stone-200 text-xs font-semibold">
+                  <button onclick="ui.tagMatchMode='AND'; renderApp()" class="px-2.5 py-1.5 rounded-lg transition ${ui.tagMatchMode === 'AND' ? 'bg-white text-charcoal shadow-sm' : 'text-stone-500'}">Match ALL</button>
+                  <button onclick="ui.tagMatchMode='ANY'; renderApp()" class="px-2.5 py-1.5 rounded-lg transition ${ui.tagMatchMode === 'ANY' ? 'bg-white text-charcoal shadow-sm' : 'text-stone-500'}">Match ANY</button>
+                </div>
+
+                ${(ui.recipeSearch || ui.selectedTags.length > 0 || ui.canMakeNowOnly) ? `
+                  <button onclick="clearRecipeFilters()" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition">Clear Filters</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-stone-100 space-y-2">
+              ${groupedHtml}
+              ${otherTagsHtml}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-stone-200 p-12 text-center">
+              <p class="text-stone-500 text-sm font-medium">No recipes match your current filters.</p>
+              <button onclick="clearRecipeFilters()" class="mt-3 px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-charcoal text-xs font-semibold transition">Reset Filters</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${filtered.map(r => {
+                const evalRes = evaluateRecipeStock(r, 1);
+                const totalTime = (Number(r.prepTime) || 0) + (Number(r.cookTime) || 0);
+                return `
+                  <div onclick="openRecipeDetailModal('${r.id}')"
+                    class="bg-white rounded-2xl border border-stone-200 hover:border-forest/50 hover:shadow-md p-5 flex flex-col justify-between gap-4 cursor-pointer transition">
+                    <div class="space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="text-base font-bold text-charcoal leading-snug">${escapeHtml(r.title)}</h3>
+                        <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold ${evalRes.allInStock ? 'bg-forest-light text-forest-dark' : 'bg-amber-100 text-amber-800'}">
+                          ${evalRes.inStockCount}/${evalRes.totalCount} in stock
+                        </span>
+                      </div>
+                      <p class="text-xs text-stone-500 line-clamp-2">${escapeHtml(r.description)}</p>
+                      <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-stone-500 pt-1">
+                        <span>⏱ Prep ${r.prepTime}m · Cook ${r.cookTime}m (${totalTime}m)</span>
+                        <span>🍽 ${r.servings} servings</span>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 pt-3 border-t border-stone-100">
+                      ${r.tags.slice(0, 6).map(t => `<span class="px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[11px] font-medium">#${escapeHtml(t)}</span>`).join('')}
+                      ${r.tags.length > 6 ? `<span class="text-[11px] text-stone-400 font-medium">+${r.tags.length - 6}</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openRecipeDetailModal(recipeId, servingsMultiplier = 1) {
+      const recipe = state.recipes.find(r => r.id === recipeId);
+      if (!recipe) return;
+
+      const evalRes = evaluateRecipeStock(recipe, servingsMultiplier);
+      const totalTime = (Number(recipe.prepTime) || 0) + (Number(recipe.cookTime) || 0);
+      const scaledServings = roundClean(recipe.servings * servingsMultiplier, 1);
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-stone-200 flex items-start justify-between gap-4 bg-stone-50/70">
+          <div>
+            <h3 class="text-xl font-bold text-charcoal">${escapeHtml(recipe.title)}</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-stone-500 font-medium mt-1">
+              <span>Prep: <strong class="text-charcoal">${recipe.prepTime}m</strong></span>
+              <span>Cook: <strong class="text-charcoal">${recipe.cookTime}m</strong></span>
+              <span>Total: <strong class="text-charcoal">${totalTime}m</strong></span>
+            </div>
+          </div>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-stone-200/70 flex items-center justify-center text-stone-500 shrink-0">✕</button>
+        </div>
+
+        <div class="p-6 overflow-y-auto custom-scroll space-y-5">
+          <p class="text-sm text-stone-600 leading-relaxed">${escapeHtml(recipe.description)}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${recipe.tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-600 text-xs font-medium">#${escapeHtml(t)}</span>`).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Servings</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openRecipeDetailModal('${recipe.id}', Math.max(0.5, roundClean(${servingsMultiplier} - 0.5, 1)))"
+                  class="w-7 h-7 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 font-bold text-sm">−</button>
+                <span class="text-sm font-bold w-16 text-center">${scaledServings}</span>
+                <button onclick="openRecipeDetailModal('${recipe.id}', roundClean(${servingsMultiplier} + 0.5, 1))"
+                  class="w-7 h-7 rounded-lg bg-white border border-stone-300 hover:bg-stone-100 font-bold text-sm">+</button>
+              </div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${evalRes.allInStock ? 'bg-forest-light text-forest-dark' : 'bg-amber-100 text-amber-800'}">
+              ${evalRes.inStockCount}/${evalRes.totalCount} ingredients in stock
+            </span>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold text-charcoal mb-2.5">Ingredients</h4>
+            <div class="bg-white rounded-xl border border-stone-200 divide-y divide-stone-100">
+              ${evalRes.items.map(it => {
+                const convHint = it.convertedNeededInInvUnit !== null ? ` <span class="text-stone-400">(~${formatQty(it.convertedNeededInInvUnit, it.haveUnit)})</span>` : '';
+                return `
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold ${it.status === 'ok' ? 'text-forest' : 'text-amber-600'}">${it.status === 'ok' ? '✓' : '•'}</span>
+                      <span class="font-semibold text-charcoal">${formatQty(it.neededQty, it.neededUnit)}</span>${convHint}
+                      <span class="text-stone-700">${escapeHtml(it.name)}</span>
+                    </div>
+                    <span class="${it.status === 'ok' ? 'text-forest font-medium' : it.status === 'unit_mismatch' ? 'text-amber-700 font-semibold' : 'text-red-600 font-semibold'}">
+                      ${it.status === 'ok'
+                        ? `✓ In stock (${formatQty(it.haveQty, it.haveUnit)})`
+                        : it.status === 'unit_mismatch'
+                          ? `Unit check (${formatQty(it.haveQty, it.haveUnit)})`
+                          : `Short ${formatQty(it.shortQty, it.shortUnit)}`
+                      }
+                    </span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-bold text-charcoal mb-2.5">Instructions</h4>
+            <ol class="space-y-3">
+              ${recipe.instructions.map((step, i) => `
+                <li class="flex gap-3 text-sm text-stone-700 leading-relaxed">
+                  <span class="w-6 h-6 rounded-full bg-forest-light text-forest-dark font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                  <span>${escapeHtml(step)}</span>
+                </li>
+              `).join('')}
+            </ol>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 border-t border-stone-200 bg-stone-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button onclick="openRecipeEditorModal('${recipe.id}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 text-charcoal text-xs font-semibold border border-stone-200 transition">Edit</button>
+            <button onclick="deleteRecipe('${recipe.id}')" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold border border-red-200 transition">Delete</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            ${!evalRes.allInStock ? `
+              <button onclick="const n = addRecipeMissingToShoppingList(state.recipes.find(r=>r.id==='${recipe.id}'), ${servingsMultiplier}, 'Recipe'); showToast(n > 0 ? 'Added '+n+' shortfall(s) to Shopping List.' : 'Missing items already on Shopping List.', 'success');"
+                class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow-sm transition">
+                + Missing to Shopping List
+              </button>
+            ` : ''}
+            <button onclick="openAddMealModal('${toDateISO(new Date())}', '${recipe.id}')"
+              class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-xs font-semibold shadow-sm transition">
+              + Add to Calendar
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function deleteRecipe(recipeId) {
+      state.recipes = state.recipes.filter(r => r.id !== recipeId);
+      state.calendar = state.calendar.filter(m => m.recipeId !== recipeId);
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Recipe deleted.', 'info');
+    }
+
+    let recipeFormDraft = null;
+
+    function openRecipeEditorModal(recipeId = null) {
+      const existing = recipeId ? state.recipes.find(r => r.id === recipeId) : null;
+      recipeFormDraft = existing
+        ? JSON.parse(JSON.stringify(existing))
+        : {
+            id: null, title: '', description: '', prepTime: 15, cookTime: 25, servings: 2,
+            tags: [], ingredients: [{ name: '', qty: 100, unit: 'g', category: 'Produce' }], instructions: ['']
+          };
+      renderRecipeEditorModal();
+    }
+
+    function renderRecipeEditorModal() {
+      const r = recipeFormDraft;
+      openModal(`
+        <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
+          <h3 class="text-lg font-bold text-charcoal">${r.id ? 'Edit Recipe' : 'Create New Recipe'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-stone-200/70 flex items-center justify-center text-stone-500">✕</button>
+        </div>
+
+        <div class="p-6 overflow-y-auto custom-scroll space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Recipe Title *</label>
+            <input type="text" value="${escapeHtml(r.title)}" oninput="recipeFormDraft.title=this.value"
+              placeholder="e.g. Spicy Garlic Noodles"
+              class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Short Description</label>
+            <textarea rows="2" oninput="recipeFormDraft.description=this.value" placeholder="Brief notes..."
+              class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40">${escapeHtml(r.description)}</textarea>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Prep (min)</label>
+              <input type="number" min="0" value="${r.prepTime}" oninput="recipeFormDraft.prepTime=Number(this.value)||0" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Cook (min)</label>
+              <input type="number" min="0" value="${r.cookTime}" oninput="recipeFormDraft.cookTime=Number(this.value)||0" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Servings</label>
+              <input type="number" min="1" value="${r.servings}" oninput="recipeFormDraft.servings=Math.max(1, Number(this.value)||1)" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Tags (comma-separated)</label>
+            <input type="text" value="${escapeHtml(r.tags.join(', '))}"
+              oninput="recipeFormDraft.tags=this.value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)"
+              placeholder="e.g. pork, peppers, dutch oven, paprika"
+              class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold uppercase tracking-wider text-stone-500">Ingredients</label>
+              <button onclick="recipeFormDraft.ingredients.push({name:'',qty:1,unit:'pcs',category:'Produce'}); renderRecipeEditorModal()"
+                class="text-xs font-semibold text-forest hover:underline">+ Add Row</button>
+            </div>
+            <div class="space-y-2">
+              ${r.ingredients.map((ing, idx) => `
+                <div class="grid grid-cols-12 gap-1.5 items-center">
+                  <input type="text" value="${escapeHtml(ing.name)}" oninput="recipeFormDraft.ingredients[${idx}].name=this.value"
+                    placeholder="Ingredient" class="col-span-4 px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs" />
+                  <input type="number" step="any" min="0" value="${ing.qty}" oninput="recipeFormDraft.ingredients[${idx}].qty=Number(this.value)||0"
+                    placeholder="Qty" class="col-span-2 px-2 py-1.5 rounded-lg border border-stone-300 text-xs" />
+                  <select onchange="recipeFormDraft.ingredients[${idx}].unit=this.value"
+                    class="col-span-2 px-1.5 py-1.5 rounded-lg border border-stone-300 text-xs bg-white">
+                    ${UNITS.map(u => `<option value="${u}" ${normalizeUnit(ing.unit) === u ? 'selected' : ''}>${u}</option>`).join('')}
+                  </select>
+                  <select onchange="recipeFormDraft.ingredients[${idx}].category=this.value"
+                    class="col-span-3 px-1.5 py-1.5 rounded-lg border border-stone-300 text-xs bg-white">
+                    ${CATEGORIES.map(c => `<option value="${c}" ${ing.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                  <button onclick="recipeFormDraft.ingredients.splice(${idx}, 1); renderRecipeEditorModal()"
+                    class="col-span-1 text-stone-400 hover:text-red-600 text-xs font-bold text-center">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold uppercase tracking-wider text-stone-500">Instructions</label>
+              <button onclick="recipeFormDraft.instructions.push(''); renderRecipeEditorModal()"
+                class="text-xs font-semibold text-forest hover:underline">+ Add Step</button>
+            </div>
+            <div class="space-y-2">
+              ${r.instructions.map((step, idx) => `
+                <div class="flex items-start gap-2">
+                  <span class="text-xs font-bold text-stone-400 mt-2 w-4">${idx + 1}.</span>
+                  <textarea rows="2" oninput="recipeFormDraft.instructions[${idx}]=this.value" placeholder="Describe step ${idx + 1}..."
+                    class="flex-1 px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs">${escapeHtml(step)}</textarea>
+                  <button onclick="recipeFormDraft.instructions.splice(${idx}, 1); renderRecipeEditorModal()"
+                    class="text-stone-400 hover:text-red-600 text-xs font-bold mt-2">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 border-t border-stone-200 bg-stone-50/70 flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-200/70">Cancel</button>
+          <button onclick="saveRecipeFromEditor()" class="px-5 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-sm">Save Recipe</button>
+        </div>
+      `);
+    }
+
+    function saveRecipeFromEditor() {
+      const r = recipeFormDraft;
+      if (!r.title.trim()) {
+        showToast('Please enter a recipe title.', 'warning');
+        return;
+      }
+      const finalRecipe = {
+        ...r,
+        id: r.id || uid('rec'),
+        title: r.title.trim(),
+        description: r.description.trim(),
+        ingredients: r.ingredients.filter(i => i.name.trim() && i.qty > 0),
+        instructions: r.instructions.map(s => s.trim()).filter(Boolean)
+      };
+      if (!finalRecipe.instructions.length) finalRecipe.instructions = ['Prepare and cook ingredients to taste.'];
+
+      const idx = state.recipes.findIndex(x => x.id === finalRecipe.id);
+      if (idx >= 0) state.recipes[idx] = finalRecipe;
+      else state.recipes.unshift(finalRecipe);
+
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Saved recipe "${finalRecipe.title}".`, 'success');
+    }
+
+    /*************************************************************************
+     * 8. VIEW 3: INVENTORY (WITH SMART UNIT CONVERSION & REMAINING STOCK)
+     *************************************************************************/
+    function adjustInventoryQty(invId, delta) {
+      const item = state.inventory.find(i => i.id === invId);
+      if (!item) return;
+      const u = normalizeUnit(item.unit);
+      const step = (u === 'g' || u === 'ml') ? 50 : (u === 'kg' || u === 'l') ? 0.25 : 1;
+      item.qty = Math.max(0, roundClean(item.qty + delta * step, 1));
+      saveState();
+      renderApp();
+    }
+
+    function deleteInventoryItem(invId) {
+      state.inventory = state.inventory.filter(i => i.id !== invId);
+      saveState();
+      renderApp();
+      showToast('Removed item from Inventory.', 'info');
+    }
+
+    function quickAddInventoryToShopping(name, qty, unit, category) {
+      const addQty = qty > 0 ? qty : 1;
+      addOrMergeShoppingItem({
+        name,
+        qty: addQty,
+        unit: unit || 'pcs',
+        category: category || 'Pantry & Spices',
+        source: 'Inventory Restock'
+      });
+      saveState();
+      renderApp();
+      showToast(`Added ${formatQty(addQty, unit || 'pcs')} ${name} to Shopping List.`, 'success');
+    }
+
+    function renderInventoryView() {
+      const deficits = getGlobalCalendarDeficits();
+      const deficitByNorm = new Map();
+      deficits.forEach(d => deficitByNorm.set(d.norm, d));
+
+      const rows = state.inventory.map(inv => {
+        const norm = normalizeName(inv.name);
+        return {
+          id: inv.id,
+          name: inv.name,
+          qty: inv.qty,
+          unit: inv.unit,
+          category: inv.category || 'Pantry & Spices',
+          inInventory: true,
+          deficit: deficitByNorm.get(norm) || null
+        };
+      });
+
+      for (const def of deficits) {
+        if (!def.inventoryItem) {
+          rows.push({
+            id: null,
+            name: def.name,
+            qty: 0,
+            unit: def.unit,
+            category: def.category || 'Pantry & Spices',
+            inInventory: false,
+            deficit: def
+          });
+        }
+      }
+
+      const totalPantry = state.inventory.length;
+      const shortCount = deficits.filter(d => d.shortVsInventory > 0).length;
+      const outOfStockCount = rows.filter(r => r.qty <= 0).length;
+
+      const q = ui.invSearch.trim().toLowerCase();
+      const filteredRows = rows.filter(r => {
+        if (q && !r.name.toLowerCase().includes(q) && !r.category.toLowerCase().includes(q)) return false;
+        if (ui.invTab === 'shortfall') return r.deficit && (r.deficit.shortVsInventory > 0 || r.deficit.unitMismatch);
+        if (ui.invTab === 'instock') return r.qty > 0 && (!r.deficit || r.deficit.shortVsInventory <= 0);
+        if (ui.invTab !== 'all') return r.category === ui.invTab;
+        return true;
+      });
+
+      filteredRows.sort((a, b) => {
+        const aShort = a.deficit && a.deficit.shortVsInventory > 0 ? 1 : 0;
+        const bShort = b.deficit && b.deficit.shortVsInventory > 0 ? 1 : 0;
+        if (bShort !== aShort) return bShort - aShort;
+        return a.name.localeCompare(b.name);
+      });
+
+      return `
+        <div class="space-y-5">
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div onclick="ui.invTab='all'; renderApp()" class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm cursor-pointer hover:shadow transition">
+              <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Total Pantry Items</p>
+              <p class="text-2xl font-bold text-charcoal mt-1">${totalPantry}</p>
+            </div>
+            <div onclick="ui.invTab='shortfall'; renderApp()" class="bg-white rounded-2xl border ${shortCount > 0 ? 'border-amber-300 bg-amber-50/30' : 'border-stone-200'} p-4 shadow-sm cursor-pointer hover:shadow transition">
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Shortfall for Calendar</p>
+              <p class="text-2xl font-bold ${shortCount > 0 ? 'text-amber-600' : 'text-forest'} mt-1">${shortCount}</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+              <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Out of Stock</p>
+              <p class="text-2xl font-bold text-stone-700 mt-1">${outOfStockCount}</p>
+            </div>
+          </div>
+
+          <!-- Controls & Filter Tabs -->
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="relative flex-1 max-w-md">
+                <input type="text" value="${escapeHtml(ui.invSearch)}" oninput="ui.invSearch=this.value; renderApp()"
+                  placeholder="Search inventory..."
+                  class="w-full pl-9 pr-4 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40" />
+                <svg class="w-4 h-4 text-stone-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+              </div>
+              <button onclick="openInventoryModal()" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-sm transition">
+                + Add Inventory Item
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${[
+                { id: 'all', label: 'All Inventory' },
+                { id: 'shortfall', label: `Shortfall (${shortCount})` },
+                { id: 'instock', label: 'In Stock' },
+                ...CATEGORIES.map(c => ({ id: c, label: c }))
+              ].map(tab => `
+                <button onclick="ui.invTab='${tab.id}'; renderApp()"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${ui.invTab === tab.id ? 'bg-charcoal text-white border-charcoal' : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'}">
+                  ${tab.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Inventory Table -->
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-stone-50 border-b border-stone-200 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                    <th class="py-3 px-4">Ingredient</th>
+                    <th class="py-3 px-4">Current Stock</th>
+                    <th class="py-3 px-4">Needed for Calendar</th>
+                    <th class="py-3 px-4">Status &amp; Remaining</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 text-sm">
+                  ${filteredRows.length === 0 ? `
+                    <tr><td colspan="5" class="py-10 text-center text-stone-400 text-sm">No inventory items match this filter.</td></tr>
+                  ` : filteredRows.map(r => {
+                    const def = r.deficit;
+                    const isShort = def && def.shortVsInventory > 0;
+                    const isMismatch = def && def.unitMismatch;
+
+                    let statusHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-forest-light text-forest-dark">In Stock</span>`;
+                    if (isMismatch) {
+                      statusHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">⚠ Unit check</span>`;
+                    } else if (isShort) {
+                      statusHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Short by ${formatQty(def.shortVsInventory, def.unit)}</span>`;
+                    } else if (def && def.totalNeeded > 0) {
+                      statusHtml = `
+                        <div class="flex flex-col items-start gap-0.5">
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-forest-light text-forest-dark">Enough ✓</span>
+                          <span class="text-[11px] text-stone-500">Remains: ${formatQty(def.remainingAfterPlanned, r.unit)}</span>
+                        </div>
+                      `;
+                    } else if (r.qty <= 0) {
+                      statusHtml = `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-500">Out of Stock</span>`;
+                    }
+
+                    const restockQty = isShort ? def.shortVsInventory : (normalizeUnit(r.unit) === 'g' || normalizeUnit(r.unit) === 'ml' ? 250 : 1);
+                    const restockUnit = isShort ? def.unit : r.unit;
+
+                    return `
+                      <tr class="hover:bg-stone-50/70 transition ${isShort ? 'bg-amber-50/25' : ''}">
+                        <td class="py-3 px-4">
+                          <div class="font-semibold text-charcoal">${escapeHtml(r.name)}</div>
+                          <div class="text-[11px] text-stone-400">${escapeHtml(r.category)}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                          ${r.inInventory ? `
+                            <div class="flex items-center gap-1.5">
+                              <button onclick="adjustInventoryQty('${r.id}', -1)" class="w-6 h-6 rounded-md bg-stone-100 hover:bg-stone-200 font-bold text-xs text-stone-700">−</button>
+                              <span class="font-semibold text-charcoal min-w-[68px] text-center text-xs">${formatQty(r.qty, r.unit)}</span>
+                              <button onclick="adjustInventoryQty('${r.id}', 1)" class="w-6 h-6 rounded-md bg-stone-100 hover:bg-stone-200 font-bold text-xs text-stone-700">+</button>
+                            </div>
+                          ` : `<span class="text-xs font-semibold text-red-600">0 ${escapeHtml(r.unit)}</span>`}
+                        </td>
+                        <td class="py-3 px-4">
+                          ${def ? `
+                            <div class="text-xs font-semibold text-charcoal">
+                              ${escapeHtml(def.rawSummary)}
+                              ${def.hasCrossConversion && !def.unitMismatch ? `<span class="text-stone-500 font-normal"> (~${formatQty(def.totalNeeded, def.unit)})</span>` : ''}
+                            </div>
+                            <div class="text-[11px] text-stone-500 truncate max-w-[210px]" title="${escapeHtml(def.recipes.join(', '))}">${escapeHtml(def.recipes.join(', '))}</div>
+                          ` : `<span class="text-xs text-stone-400">—</span>`}
+                        </td>
+                        <td class="py-3 px-4">${statusHtml}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button onclick="quickAddInventoryToShopping('${escapeHtml(r.name)}', ${restockQty}, '${escapeHtml(restockUnit)}', '${escapeHtml(r.category)}')"
+                              class="px-2.5 py-1 rounded-lg ${isShort ? 'bg-amber-100 hover:bg-amber-600 text-amber-900 hover:text-white' : 'bg-stone-100 hover:bg-forest text-stone-700 hover:text-white'} text-xs font-semibold transition">
+                              ${isShort ? '+ Add Shortfall' : '+ Shop'}
+                            </button>
+                            ${r.inInventory ? `
+                              <button onclick="openInventoryModal('${r.id}')" class="px-2 py-1 rounded-lg text-stone-500 hover:bg-stone-100 text-xs font-medium">Edit</button>
+                              <button onclick="deleteInventoryItem('${r.id}')" class="px-2 py-1 rounded-lg text-stone-400 hover:text-red-600 text-xs font-bold">✕</button>
+                            ` : ''}
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openInventoryModal(invId = null) {
+      const existing = invId ? state.inventory.find(i => i.id === invId) : null;
+      const item = existing ? { ...existing } : { id: null, name: '', qty: 1, unit: 'pcs', category: 'Produce' };
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
+          <h3 class="text-lg font-bold text-charcoal">${item.id ? 'Edit Inventory Item' : 'Add Inventory Item'}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-stone-200/70 flex items-center justify-center text-stone-500">✕</button>
+        </div>
+        <div class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Ingredient Name *</label>
+            <input id="inv-name" type="text" value="${escapeHtml(item.name)}" placeholder="e.g. Red Peppers"
+              class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40" />
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Quantity</label>
+              <input id="inv-qty" type="number" step="any" min="0" value="${item.qty}" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Unit</label>
+              <select id="inv-unit" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                ${UNITS.map(u => `<option value="${u}" ${normalizeUnit(item.unit) === u ? 'selected' : ''}>${u}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Category</label>
+              <select id="inv-cat" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                ${CATEGORIES.map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 py-4 border-t border-stone-200 bg-stone-50/70 flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-200/70">Cancel</button>
+          <button onclick="saveInventoryModal('${item.id || ''}')" class="px-5 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-sm font-semibold shadow-sm">Save</button>
+        </div>
+      `);
+    }
+
+    function saveInventoryModal(existingId) {
+      const name = document.getElementById('inv-name').value.trim();
+      const qty = Math.max(0, Number(document.getElementById('inv-qty').value) || 0);
+      const unit = document.getElementById('inv-unit').value;
+      const category = document.getElementById('inv-cat').value;
+      if (!name) { showToast('Please enter an ingredient name.', 'warning'); return; }
+
+      if (existingId) {
+        const item = state.inventory.find(i => i.id === existingId);
+        if (item) { item.name = name; item.qty = roundClean(qty, 1); item.unit = unit; item.category = category; }
+      } else {
+        const existing = findInventoryItem(name);
+        if (existing && convertUnit(qty, unit, existing.unit, name) !== null) {
+          existing.qty = roundClean(existing.qty + convertUnit(qty, unit, existing.unit, name), 1);
+        } else {
+          state.inventory.push({ id: uid('inv'), name, qty: roundClean(qty, 1), unit, category });
+        }
+      }
+
+      saveState();
+      closeModal();
+      renderApp();
+      showToast(`Saved "${name}" to Inventory.`, 'success');
+    }
+
+    /*************************************************************************
+     * 9. VIEW 4: SHOPPING LIST (GROUPED & LINKED TO INVENTORY)
+     *************************************************************************/
+    function handleQuickAddShopping(e) {
+      e.preventDefault();
+      const name = document.getElementById('shop-add-name').value.trim();
+      const qty = Math.max(0.1, Number(document.getElementById('shop-add-qty').value) || 1);
+      const unit = document.getElementById('shop-add-unit').value;
+      const category = document.getElementById('shop-add-cat').value;
+      if (!name) return;
+
+      addOrMergeShoppingItem({ name, qty, unit, category, source: 'Manual' });
+      saveState();
+      renderApp();
+      showToast(`Added ${formatQty(qty, unit)} ${name} to Shopping List.`, 'success');
+    }
+
+    function toggleShoppingCheck(id) {
+      const item = state.shoppingList.find(i => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      saveState();
+      renderApp();
+    }
+
+    function updateShoppingQty(id, val) {
+      const item = state.shoppingList.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(0.1, roundClean(Number(val) || 1, 1));
+      saveState();
+    }
+
+    function deleteShoppingItem(id) {
+      state.shoppingList = state.shoppingList.filter(i => i.id !== id);
+      saveState();
+      renderApp();
+    }
+
+    function checkAllShopping() {
+      const allChecked = state.shoppingList.length > 0 && state.shoppingList.every(i => i.checked);
+      state.shoppingList.forEach(i => i.checked = !allChecked);
+      saveState();
+      renderApp();
+    }
+
+    function clearCheckedShopping() {
+      state.shoppingList = state.shoppingList.filter(i => !i.checked);
+      saveState();
+      renderApp();
+      showToast('Cleared checked items.', 'info');
+    }
+
+    function renderShoppingView() {
+      const checkedCount = state.shoppingList.filter(i => i.checked).length;
+      const deficits = getGlobalCalendarDeficits();
+      const netToSyncCount = deficits.filter(d => d.netToAdd > 0).length;
+
+      const grouped = {};
+      CATEGORIES.forEach(c => grouped[c] = []);
+      state.shoppingList.forEach(item => {
+        const cat = CATEGORIES.includes(item.category) ? item.category : 'Bakery & Other';
+        grouped[cat].push(item);
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-charcoal">Shopping List</h2>
+                <p class="text-xs text-stone-500 mt-0.5">${state.shoppingList.length} total items · ${checkedCount} checked</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="syncAllMissingToShoppingList()"
+                  class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-charcoal text-xs font-semibold border border-stone-200 transition">
+                  ↻ Sync Missing from Calendar${netToSyncCount > 0 ? ` (${netToSyncCount})` : ''}
+                </button>
+                <button onclick="moveShoppingToInventory()" ${checkedCount === 0 ? 'disabled' : ''}
+                  class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-dark disabled:opacity-40 text-white text-xs font-semibold shadow-sm transition">
+                  ✓ Move Checked to Inventory (${checkedCount})
+                </button>
+                ${state.shoppingList.length > 0 ? `
+                  <button onclick="checkAllShopping()" class="px-3 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100 transition">Check All</button>
+                  <button onclick="clearCheckedShopping()" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition">Clear Checked</button>
+                ` : ''}
+              </div>
+            </div>
+
+            <form onsubmit="handleQuickAddShopping(event)" class="grid grid-cols-12 gap-2 pt-3 border-t border-stone-100">
+              <input id="shop-add-name" type="text" required placeholder="Add item (e.g. Pork Shoulder, Red Peppers)..."
+                class="col-span-12 sm:col-span-5 px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-forest/40" />
+              <input id="shop-add-qty" type="number" step="any" min="0.1" value="1"
+                class="col-span-4 sm:col-span-2 px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+              <select id="shop-add-unit" class="col-span-4 sm:col-span-2 px-2 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                ${UNITS.map(u => `<option value="${u}">${u}</option>`).join('')}
+              </select>
+              <select id="shop-add-cat" class="col-span-4 sm:col-span-2 px-2 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                ${CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+              <button type="submit" class="col-span-12 sm:col-span-1 py-2 rounded-xl bg-charcoal hover:bg-stone-800 text-white text-sm font-semibold transition">Add</button>
+            </form>
+          </div>
+
+          ${state.shoppingList.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-stone-200 p-12 text-center space-y-3">
+              <p class="text-stone-600 font-semibold">Your shopping list is empty!</p>
+              <p class="text-xs text-stone-500">Add items manually above or sync true shortfalls from your planned Calendar meals.</p>
+              ${netToSyncCount > 0 ? `
+                <button onclick="syncAllMissingToShoppingList()" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-dark text-white text-xs font-semibold shadow-sm transition">
+                  Sync ${netToSyncCount} Shortfall${netToSyncCount > 1 ? 's' : ''} from Calendar
+                </button>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${CATEGORIES.filter(c => grouped[c].length > 0).map(cat => `
+                <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                  <div class="px-4 py-2.5 bg-stone-50 border-b border-stone-200 flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600">${escapeHtml(cat)}</h3>
+                    <span class="text-[11px] font-semibold text-stone-400">${grouped[cat].length}</span>
+                  </div>
+                  <div class="divide-y divide-stone-100">
+                    ${grouped[cat].map(item => `
+                      <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-stone-50/70 transition ${item.checked ? 'bg-stone-50/80 opacity-65' : ''}">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingCheck('${item.id}')"
+                            class="mt-1 w-4 h-4 accent-forest rounded cursor-pointer shrink-0" />
+                          <div class="min-w-0">
+                            <div class="text-sm font-semibold text-charcoal ${item.checked ? 'line-through text-stone-400' : ''}">${escapeHtml(item.name)}</div>
+                            <div class="flex flex-wrap gap-1 mt-0.5">
+                              ${(item.sources || []).map(src => `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-stone-100 text-stone-500">${escapeHtml(src)}</span>`).join('')}
+                            </div>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <input type="number" step="any" min="0.1" value="${item.qty}" onchange="updateShoppingQty('${item.id}', this.value)"
+                            class="w-16 px-2 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-right" />
+                          <span class="text-xs text-stone-500 w-9">${escapeHtml(item.unit)}</span>
+                          <button onclick="moveShoppingToInventory('${item.id}')" title="Move directly to Inventory"
+                            class="px-2 py-1 rounded-lg bg-forest-light hover:bg-forest text-forest-dark hover:text-white text-[11px] font-semibold transition">
+                            Stock
+                          </button>
+                          <button onclick="deleteShoppingItem('${item.id}')" class="p-1 text-stone-400 hover:text-red-600 text-xs font-bold">✕</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 10. DATA EXPORT / IMPORT / RESET
+     *************************************************************************/
+    function openDataModal() {
+      openModal(`
+        <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
+          <h3 class="text-lg font-bold text-charcoal">Data Management</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-stone-200/70 flex items-center justify-center text-stone-500">✕</button>
+        </div>
+        <div class="p-6 space-y-4">
+          <p class="text-xs text-stone-600">All your recipes, calendar meals, inventory, and shopping list items are saved automatically in your browser's local storage.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="exportJsonData()" class="px-4 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-charcoal text-xs font-semibold border border-stone-200 transition">↓ Export JSON Backup</button>
+            <label class="px-4 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-charcoal text-xs font-semibold border border-stone-200 transition text-center cursor-pointer">
+              ↑ Import JSON Backup
+              <input type="file" accept=".json" onchange="importJsonData(event)" class="hidden" />
+            </label>
+          </div>
+          <div class="pt-4 border-t border-stone-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-red-700">Reset Demo Data</p>
+              <p class="text-[11px] text-stone-500">Restores starter recipes, pantry items, and planned meals (including 1st of next month).</p>
+            </div>
+            <button onclick="resetStarterData()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold border border-red-200 transition">Reset Data</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function exportJsonData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pantry-and-plate-backup-${toDateISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup.', 'success');
+    }
+
+    function importJsonData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.recipes) && Array.isArray(parsed.inventory)) {
+            state = parsed;
+            saveState();
+            closeModal();
+            renderApp();
+            showToast('Imported backup successfully!', 'success');
+          } else {
+            showToast('Invalid backup file format.', 'warning');
+          }
+        } catch {
+          showToast('Could not parse JSON file.', 'warning');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetStarterData() {
+      state = createStarterData();
+      saveState();
+      closeModal();
+      renderApp();
+      showToast('Demo data restored.', 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { renderApp(); });
+  </script>
+</body>
+</html>
